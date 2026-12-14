@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/features/auth/server";
 import { CopyLink, SignOut } from "@/features/editor";
 import { getProfileByUserId } from "@/features/profile/server";
+import { Inbox } from "@/features/share-back/server";
+import { PhotoUpload } from "@/features/uploads";
+import { storage } from "@/lib/storage/client";
 import { profileUrl } from "@/lib/site-url";
 import { buttonStyles } from "@/ui/button";
 import { ToastProvider } from "@/ui/toast";
@@ -10,7 +13,7 @@ import { en } from "@/messages/en";
 
 export const metadata = { title: "Your card" };
 
-// shortcut: only the link for now; stats, inbox and settings arrive in M6 and M9.
+// shortcut: link and inbox only; stats and settings arrive in M9.
 export default function DashboardPage() {
   return (
     <ToastProvider>
@@ -38,6 +41,10 @@ async function Dashboard() {
         </a>
         <CopyLink url={url} />
         <SignOut />
+      </div>
+      {storage && <PhotoUpload hasPhoto={Boolean(profile.photoKey)} />}
+      <div className="mt-10 max-w-2xl">
+        <Inbox profileId={profile.id} />
       </div>
     </>
   );

@@ -8,3 +8,4 @@ export { profileLinks } from "./profile-links";
 export { handleRedirects } from "./handle-redirects";
 export { scans } from "./scans";
 export { contactSaves } from "./contact-saves";
+export { shareBacks } from "./share-backs";

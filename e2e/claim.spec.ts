@@ -56,7 +56,30 @@ test("claim a card, then scan and save it (PRD 7.2 and 7.3)", async ({ page, bro
   expect(text).toContain(`FN:${name}`);
   expect(text).toContain("EMAIL;TYPE=INTERNET:aisha@atlas.ma");
   expect(text).toContain(`/u/${handle}`);
+
+  // The stranger shares their details back (PRD 1.8)...
+  await scanner.getByRole("button", { name: "Share yours back" }).click();
+  const sheet = scanner.getByRole("dialog", { name: "Share yours back" });
+  await sheet.getByLabel("Your name").fill("Sam Haddad");
+  await sheet.getByLabel("Email, link, phone or @handle").fill("not a contact");
+  await sheet.getByRole("button", { name: "Send my details" }).click();
+  await expect(sheet.getByText("Add an email, a link, a phone number or an @handle.")).toBeVisible();
+  await expect(sheet.getByLabel("Your name")).toHaveValue("Sam Haddad"); // kept after the error
+  await sheet.getByLabel("Email, link, phone or @handle").fill("sam@studio.co");
+  await sheet.getByLabel("A short note (optional)").fill("Loved your talk");
+  await noViolations(scanner, "share-back sheet");
+  await sheet.getByRole("button", { name: "Send my details" }).click();
+  await expect(sheet.getByRole("status")).toContainText("will see your details");
+  await expect(sheet.getByRole("link", { name: "Now make your own card" })).toBeVisible();
   await stranger.close();
+
+  // ...and the owner finds them in their inbox.
+  await page.reload();
+  const inbox = page.getByRole("region", { name: "Inbox" });
+  await expect(inbox.getByText("Sam Haddad")).toBeVisible();
+  await expect(inbox.getByRole("link", { name: "sam@studio.co" })).toHaveAttribute("href", "mailto:sam@studio.co");
+  await expect(inbox.getByText("Loved your talk")).toBeVisible();
+  await noViolations(page, "dashboard with inbox");
 });
 
 test("a profile reads and saves with JavaScript off (PRD FR-6)", async ({ browser }) => {

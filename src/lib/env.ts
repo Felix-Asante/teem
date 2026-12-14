@@ -18,6 +18,16 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   UPSTASH_REDIS_REST_URL: service(z.url()),
   UPSTASH_REDIS_REST_TOKEN: service(z.string().min(1)),
+  /** Vercel sends it to scheduled jobs; without it, the job routes refuse every call. */
+  CRON_SECRET: service(z.string().min(16)),
+  // Cloudflare R2 for photos (ARCHITECTURE §6.7). Optional everywhere: photo uploads stay off until all are set.
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_UPLOADS_BUCKET: z.string().optional(),
+  R2_PUBLIC_BUCKET: z.string().optional(),
+  /** e.g. https://files.teem.to, the custom domain on the public bucket. */
+  R2_PUBLIC_BASE_URL: z.url().optional(),
 });
 
 export const env = schema.parse(process.env);
