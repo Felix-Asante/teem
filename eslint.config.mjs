@@ -16,8 +16,8 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              regex: "^@/features/[^/]+/.+",
-              message: "Import another feature only through its index.ts.",
+              regex: "^@/features/[^/]+/(?!server$).+",
+              message: "Import another feature only through its index.ts (or server.ts for server-only code).",
             },
           ],
         },

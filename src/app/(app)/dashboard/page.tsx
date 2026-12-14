@@ -1,0 +1,44 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/features/auth/server";
+import { CopyLink, SignOut } from "@/features/editor";
+import { getProfileByUserId } from "@/features/profile/server";
+import { profileUrl } from "@/lib/site-url";
+import { buttonStyles } from "@/ui/button";
+import { ToastProvider } from "@/ui/toast";
+import { en } from "@/messages/en";
+
+export const metadata = { title: "Your card" };
+
+// shortcut: only the link for now; stats, inbox and settings arrive in M6 and M9.
+export default function DashboardPage() {
+  return (
+    <ToastProvider>
+      <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-5 py-16 md:px-12">
+        <Suspense>
+          <Dashboard />
+        </Suspense>
+      </main>
+    </ToastProvider>
+  );
+}
+
+async function Dashboard() {
+  const user = await requireUser("/dashboard");
+  const profile = await getProfileByUserId(user.id);
+  if (!profile) redirect("/claim");
+  const url = profileUrl(profile.handle);
+  return (
+    <>
+      <h1 className="font-display text-display-m">{en.dashboard.title}</h1>
+      <p className="text-body-l break-all">{url}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <a href={url} className={buttonStyles("primary")}>
+          {en.dashboard.view}
+        </a>
+        <CopyLink url={url} />
+        <SignOut />
+      </div>
+    </>
+  );
+}

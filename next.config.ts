@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // The card renderer reads its fonts from disk; make sure deploys include them.
+  outputFileTracingIncludes: {
+    "/api/card/**": ["./src/features/card/render/fonts/*.ttf"],
+  },
   turbopack: {
     rules: {
       "*.css": {

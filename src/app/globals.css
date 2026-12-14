@@ -50,6 +50,9 @@
   --radius-card: 22px;
   --radius-button: 12px;
   --radius-sheet: 24px;
+
+  /* Only the card casts a shadow: layered and tinted with ink (DESIGN §4.5). */
+  --shadow-card: 0 1px 2px rgb(23 27 46 / 0.12), 0 8px 16px -4px rgb(23 27 46 / 0.16), 0 24px 48px -12px rgb(23 27 46 / 0.24);
 }
 
 body {
@@ -60,8 +63,11 @@ body {
   line-height: 26px;
 }
 
-/* §10: visible focus on every interactive element */
-:focus-visible {
-  outline: 2px solid var(--strap);
-  outline-offset: 2px;
+/* §10: visible focus on every interactive element. In the base layer so a component can replace it,
+   like fields, whose underline turns strap instead (§6). */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--strap);
+    outline-offset: 2px;
+  }
 }
