@@ -1,0 +1,8 @@
+#!/bin/sh
+# Quality gate: nothing reaches GitHub (and so Vercel) unless it type-checks, lints, passes tests and builds.
+# Browser tests run in CI. Skip this hook in an emergency with: git push --no-verify
+echo "Running quality gate (bun run check)..."
+bun run check || {
+  echo "Push blocked: fix the errors above, then push again."
+  exit 1
+}

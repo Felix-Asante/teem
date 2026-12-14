@@ -12,7 +12,9 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run build",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
