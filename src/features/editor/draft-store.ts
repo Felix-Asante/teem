@@ -45,3 +45,9 @@ export function updateDraft(patch: Partial<Draft>) {
 const noop = () => () => {};
 /** False during the server render and hydration, when the saved draft can't be read yet. */
 export const useDraftLoaded = () => useSyncExternalStore(noop, () => true, () => false);
+
+/** After the card is claimed, the server copy is the real one. */
+export function clearDraft() {
+  localStorage.removeItem(DRAFT_KEY);
+  listeners.forEach((listener) => listener());
+}

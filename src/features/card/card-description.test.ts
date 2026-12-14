@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyDraft } from "@/features/card";
+import { emptyDraft } from "./schema";
 import { cardDescription } from "./card-description";
 
 describe("cardDescription", () => {

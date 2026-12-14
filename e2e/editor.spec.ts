@@ -46,7 +46,7 @@ test("make a card without an account and save the image (PRD 7.1)", async ({ pag
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save image" }).click();
   expect((await download).suggestedFilename()).toBe("teem-card.png");
-  await expect(page.getByRole("status")).toHaveText("Image saved");
+  await expect(page.getByRole("status").filter({ hasText: "Image saved" })).toBeVisible();
 });
 
 test("the done step asks for details when the draft is incomplete", async ({ page }) => {

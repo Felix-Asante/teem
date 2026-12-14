@@ -1,0 +1,74 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { magicLinkToken, scanCount, sql } from "./db";
+
+test.afterAll(() => sql.end());
+
+async function noViolations(page: Page, name: string) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations, name).toEqual([]);
+}
+
+test("claim a card, then scan and save it (PRD 7.2 and 7.3)", async ({ page, browser }, info) => {
+  const id = `${info.project.name}-${Date.now().toString(36)}`;
+  const name = `Aisha ${id}`; // a fresh name gives a fresh handle on every run
+  const email = `aisha+${id}@example.com`;
+  const draft = { name, role: "Product designer", organisation: "Atlas", location: "Casablanca", note: "", palette: "federal", pattern: "dots", links: [{ kind: "linkedin", value: "@aishabenali" }, { kind: "email", value: "aisha@atlas.ma" }] };
+  await page.addInitScript((value) => localStorage.setItem("teem:draft:v1", value), JSON.stringify(draft));
+
+  // Get my link → sign in → back to /claim.
+  await page.goto("/make/done");
+  await page.getByRole("link", { name: "Get my link" }).click();
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fclaim$/);
+  await noViolations(page, "sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+  await expect(page.getByRole("status")).toContainText("Check your inbox");
+  await page.goto(`/api/auth/magic-link/verify?token=${await magicLinkToken(email)}&callbackURL=%2Fclaim`);
+
+  // Pick the suggested handle and save the draft to the account.
+  await expect(page).toHaveURL(/\/claim$/);
+  const handle = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  await expect(page.getByLabel("Handle")).toHaveValue(handle);
+  await expect(page.getByText("That handle is free.")).toBeVisible();
+  await noViolations(page, "claim");
+  await page.getByRole("button", { name: "Get my link" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Your link is ready" })).toBeVisible();
+  await noViolations(page, "dashboard");
+  expect(await page.evaluate(() => localStorage.getItem("teem:draft:v1"))).toBeNull();
+
+  // A stranger scans the QR code: no account, no app.
+  const stranger = await browser.newContext();
+  const scanner = await stranger.newPage();
+  await scanner.goto(`/u/${handle}?s=qr`);
+  await expect(scanner.getByRole("heading", { name })).toBeVisible();
+  await expect(scanner.getByRole("img", { name: `Teem card for ${name}, Product designer at Atlas, Casablanca` })).toBeVisible();
+  await noViolations(scanner, "profile");
+  await expect.poll(() => scanCount(handle)).toBe(1);
+
+  const vcard = await scanner.request.get((await scanner.getByRole("link", { name: "Save contact" }).getAttribute("href"))!);
+  expect(vcard.headers()["content-type"]).toContain("text/vcard");
+  const text = await vcard.text();
+  expect(text).toContain(`FN:${name}`);
+  expect(text).toContain("EMAIL;TYPE=INTERNET:aisha@atlas.ma");
+  expect(text).toContain(`/u/${handle}`);
+  await stranger.close();
+});
+
+test("a profile reads and saves with JavaScript off (PRD FR-6)", async ({ browser }) => {
+  const [row] = await sql<{ handle: string }[]>`select handle from profiles order by created_at desc limit 1`;
+  test.skip(!row, "needs a claimed card from the test above");
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`/u/${row.handle}`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Save contact" })).toHaveAttribute("href", /\/api\/card\/.+\/vcard$/);
+  await context.close();
+});
+
+test("unknown handles are not found, and signed-out visitors are sent to sign in", async ({ page }) => {
+  expect((await page.goto("/u/no-such-handle-here"))?.status()).toBe(404);
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fdashboard$/);
+});

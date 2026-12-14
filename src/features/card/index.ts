@@ -5,3 +5,4 @@ export { patterns, patternKeys, ART, type PatternKey } from "./data/patterns";
 export { linkKinds, linkKindKeys, type LinkKind } from "./data/link-kinds";
 export { normaliseLink, displayLink } from "./normalise-link";
 export { cardSchema, draftSchema, emptyDraft, type Card, type Draft } from "./schema";
+export { cardDescription } from "./card-description";

@@ -1,9 +1,12 @@
 import { cardSchema } from "@/features/card";
 import { cardImage } from "@/features/card/server";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+
+const allow = rateLimit("draft-image", 20, "1 h"); // per IP (ARCHITECTURE §9)
 
 // PNG of a card that hasn't been claimed: rendered from the request, never stored (ARCHITECTURE §6.1.3).
-// shortcut: no rate limit yet; add the Upstash limiter here when Redis is set up (plan M5).
 export async function POST(request: Request) {
+  if (!(await allow(await clientIp()))) return new Response("Too many requests", { status: 429 });
   const body = await request.text();
   if (body.length > 8_000) return new Response("Too large", { status: 413 });
 

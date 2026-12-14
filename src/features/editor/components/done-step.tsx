@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { cardSchema, type Draft } from "@/features/card";
+import { cardDescription, cardSchema, type Draft } from "@/features/card";
 import { Button, buttonStyles } from "@/ui/button";
 import { Lanyard } from "@/ui/lanyard";
 import { useToast } from "@/ui/toast";
 import { en } from "@/messages/en";
-import { cardDescription } from "../card-description";
+
 import { useDraft, useDraftLoaded } from "../draft-store";
 import { saveImage } from "../save-image";
 import { DraftCard } from "./draft-card";
@@ -54,12 +54,15 @@ function DoneActions({ draft }: { draft: Draft }) {
         {state === "failed" ? t.failed : ""}
       </p>
       <StepActions>
-        <Link href="/make/details" className={buttonStyles("text")}>
+        <Link href="/make/details" className={buttonStyles("text", "max-md:hidden")}>
           {t.edit}
         </Link>
-        <Button onClick={save} disabled={state === "saving"}>
+        <Button kind="text" onClick={save} disabled={state === "saving"}>
           {state === "saving" ? t.saving : t.saveImage}
         </Button>
+        <Link href="/claim" className={buttonStyles("primary")}>
+          {en.editor.getLink}
+        </Link>
       </StepActions>
       {coffeeUrl && (
         <a href={coffeeUrl} className="text-small text-graphite underline underline-offset-4" rel="noopener noreferrer">

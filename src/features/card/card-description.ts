@@ -1,4 +1,4 @@
-import type { Draft } from "@/features/card";
+import type { Draft } from "./schema";
 
 /** Alternative text for the card image (DESIGN §10): "Teem card for Aisha Benali, Product designer at Atlas, Casablanca". */
 export function cardDescription({ name, role, organisation, location }: Draft) {

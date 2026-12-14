@@ -43,3 +43,9 @@ next-env.d.ts
 # playwright
 /playwright-report/
 /test-results/
+
+# local database (bun run db:local)
+/.postgres/
+
+# example env is safe to commit
+!.env.example
