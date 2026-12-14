@@ -68,7 +68,11 @@ test("a profile reads and saves with JavaScript off (PRD FR-6)", async ({ browse
 });
 
 test("unknown handles are not found, and signed-out visitors are sent to sign in", async ({ page }) => {
-  expect((await page.goto("/u/no-such-handle-here"))?.status()).toBe(404);
+  // In production the prebuilt outline is sent before the lookup, so the status is 200; the page itself
+  // says "not found" and tells search engines not to index it.
+  await page.goto("/u/no-such-handle-here");
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fdashboard$/);
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, gt, inArray } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { paletteKeys, patternKeys, type PaletteKey, type PatternKey } from "@/features/card";
 import { db } from "@/lib/db";
@@ -41,7 +41,7 @@ export async function getRedirectedHandle(handle: string) {
     .select({ handle: profiles.handle })
     .from(handleRedirects)
     .innerJoin(profiles, eq(profiles.id, handleRedirects.profileId))
-    .where(and(eq(handleRedirects.handle, handle), gt(handleRedirects.expiresAt, new Date())));
+    .where(and(eq(handleRedirects.handle, handle), gt(handleRedirects.expiresAt, sql`now()`))); // the database clock, not new Date(), which prerendering rejects
   return row?.handle ?? null;
 }
 

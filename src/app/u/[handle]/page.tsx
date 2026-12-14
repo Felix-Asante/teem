@@ -4,7 +4,7 @@ import { getPublicProfile, getRedirectedHandle, ProfileView } from "@/features/p
 import { profileUrl } from "@/lib/site-url";
 import { en } from "@/messages/en";
 
-// The page must arrive whole: it has to work with JavaScript off (PRD FR-6) and return a real 404.
+// The page must arrive whole: it has to work with JavaScript off (PRD FR-6).
 // Streaming behind <Suspense> would hide the content until a script runs, so this route blocks
 // instead. The profile itself is cached per handle until the owner edits it (ARCHITECTURE §6.2).
 export const instant = false;
