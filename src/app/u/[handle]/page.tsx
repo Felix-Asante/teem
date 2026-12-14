@@ -2,6 +2,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getPublicProfile, getRedirectedHandle, ProfileView } from "@/features/profile/server";
 import { profileUrl } from "@/lib/site-url";
+import { publicUrl } from "@/lib/storage/public-url";
 import { en } from "@/messages/en";
 
 // The page must arrive whole: it has to work with JavaScript off (PRD FR-6).
@@ -20,7 +21,7 @@ export default async function ProfilePage({ params }: PageProps<"/u/[handle]">) 
   if (profile.isPaused) {
     return <main className="mx-auto max-w-md px-5 py-16 text-body-l">{en.profile.paused}</main>;
   }
-  return <ProfileView profile={profile} url={profileUrl(profile.handle)} />;
+  return <ProfileView profile={profile} url={profileUrl(profile.handle)} photoUrl={publicUrl(profile.photoKey)} />;
 }
 
 export async function generateMetadata({ params }: PageProps<"/u/[handle]">): Promise<Metadata> {
