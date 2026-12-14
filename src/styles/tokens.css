@@ -1,0 +1,16 @@
+/* Design tokens from DESIGN.md. Components use these via Tailwind, never raw hex. */
+:root {
+  /* Interface palette (§2.1) */
+  --laminate: #eceef1;
+  --sheet: #f8f9fa;
+  --ink: #171b2e;
+  --graphite: #5a6072;
+  --hairline: #d3d8df;
+  --strap: #f2387f;
+  --strap-ink: #b0124f;
+
+  /* Status: always paired with text or an icon. Each passes 4.5:1 on laminate. */
+  --success: #1e6a4a;
+  --warning: #855600;
+  --error: #b3261e;
+}
