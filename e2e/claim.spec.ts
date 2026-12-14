@@ -20,6 +20,7 @@ test("claim a card, then scan and save it (PRD 7.2 and 7.3)", async ({ page, bro
   await page.goto("/make/done");
   await page.getByRole("link", { name: "Get my link" }).click();
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fclaim$/);
+  await expect(page).toHaveTitle("Sign in to Teem"); // after a client navigation the title arrives a moment later
   await noViolations(page, "sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
@@ -31,10 +32,12 @@ test("claim a card, then scan and save it (PRD 7.2 and 7.3)", async ({ page, bro
   const handle = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
   await expect(page.getByLabel("Handle")).toHaveValue(handle);
   await expect(page.getByText("That handle is free.")).toBeVisible();
+  await expect(page).toHaveTitle("Get your link");
   await noViolations(page, "claim");
   await page.getByRole("button", { name: "Get my link" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("heading", { name: "Your link is ready" })).toBeVisible();
+  await expect(page).toHaveTitle("Your card");
   await noViolations(page, "dashboard");
   expect(await page.evaluate(() => localStorage.getItem("teem:draft:v1"))).toBeNull();
 
